@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bounce Ball V7</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+      font-family: Arial, sans-serif;
+      background: #dfe9f3;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+      border-radius: 22px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.18);
+      max-width: 100vw;
+      max-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+<script>
+/* =========================
+   V7 NOTES
+   - Boss phase system
+   - Real attack patterns
+   - Permanent upgrades
+   - Missions screen
+   - Leaderboard medals
+   - Combo 2.0 up to x5
+   - Juice: shake / zoom / flash
+   - Tutorial first run
+   - Cloud-save-ready playerData
+========================= */
+
+const LANG = {
+  ro: {
+    title: "Bounce Ball V7",
+    subtitle: "Boss phases, upgrades, missions și juice",
+    start: "START",
+    continueRun: "CONTINUĂ RUN",
+    restart: "RESTART",
+    resume: "CONTINUĂ",
+    paused: "PAUZĂ",
+    gameOver: "JOC TERMINAT",
+    score: "Scor",
+    best: "Record",
+    combo: "Combo",
+    coins: "Coins",
+    totalCoins: "Total coins",
+    earned: "Câștigați",
+    difficulty: "Dificultate",
+    easy: "Ușor",
+    medium: "Mediu",
+    hard: "Greu",
+    shop: "SHOP",
+    menu: "MENIU",
+    settings: "SETĂRI",
+    save: "SALVAT",
+    preview: "Preview",
+    dailyReward: "DAILY REWARD",
+    claim: "CLAIM",
+    claimed: "LUAT",
+    ready: "Disponibil",
+    nextIn: "Următorul în",
+    saveRun: "Save run",
+    savedRun: "Run salvat",
+    noSavedRun: "Niciun run salvat",
+    powerups: "Power-ups",
+    shield: "Shield",
+    slowmo: "Slow Motion",
+    magnetCoins: "Magnet Coins",
+    active: "Activ",
+    langBtn: "EN",
+    soundOn: "SUNET ON",
+    soundOff: "SUNET OFF",
+    pause: "PAUZĂ",
+    darkOn: "DARK ON",
+    darkOff: "DARK OFF",
+    achievements: "Realizări",
+    unlocked: "Deblocat",
+    firstScore: "Primul punct",
+    combo3: "Combo x3",
+    score10: "Scor 10",
+    survivor: "Supraviețuitor",
+    flawless: "Fără damage 15s",
+    skins: "Skin-uri bilă",
+    themes: "Teme fundal",
+    equipped: "Echipat",
+    equip: "Echipează",
+    buy: "Cumpără",
+    classic: "Clasic",
+    neon: "Neon",
+    lava: "Lava",
+    ice: "Ice",
+    galaxy: "Galaxy",
+    gold: "Gold",
+    sky: "Sky",
+    sunset: "Sunset",
+    midnight: "Midnight",
+    forest: "Forest",
+    candy: "Candy",
+    bossWarning: "BOSS INCOMING!",
+    music: "Muzică",
+    vibration: "Vibrație",
+    trails: "Trail",
+    highContrast: "Contrast ridicat",
+    bossRate: "Frecvență boss",
+    low: "Mică",
+    normal: "Normală",
+    high: "Mare",
+    back: "ÎNAPOI",
+    notEnoughCoins: "Nu ai suficiente coins",
+    skinTab: "SKINS",
+    themeTab: "THEMES",
+    bossTab: "INFO",
+    bossInfo: "Boss-urile apar periodic și folosesc modele diferite.",
+    spinner: "Spinner",
+    crusher: "Crusher",
+    beam: "Beam",
+    magnet: "Magnet",
+    selected: "Selectat",
+    rewardCollected: "Reward colectat",
+    shieldUsed: "Shield activ",
+    resumeSaved: "Run restaurat",
+    upgrades: "UPGRADES",
+    missions: "MISSIONS",
+    leaderboard: "LEADERBOARD",
+    hpUp: "+HP max",
+    coinUp: "Coin multiplier",
+    slowmoUp: "Slowmo duration",
+    shieldUp: "Shield duration",
+    buyUpgrade: "UPGRADE",
+    missionDaily: "Misiuni zilnice",
+    missionClaim: "REWARD",
+    completed: "COMPLET",
+    tutorialMove: "Tap/drag pentru mișcare",
+    tutorialWalls: "Evită pereții",
+    tutorialBoss: "Învinge boss-ul și supraviețuiește",
+    phase: "Fază",
+    rage: "RAGE MODE"
+  },
+  en: {
+    title: "Bounce Ball V7",
+    subtitle: "Boss phases, upgrades, missions and juice",
+    start: "START",
+    continueRun: "CONTINUE RUN",
+    restart: "RESTART",
+    resume: "RESUME",
+    paused: "PAUSED",
+    gameOver: "GAME OVER",
+    score: "Score",
+    best: "Best",
+    combo: "Combo",
+    coins: "Coins",
+    totalCoins: "Total coins",
+    earned: "Earned",
+    difficulty: "Difficulty",
+    easy: "Easy",
+    medium: "Medium",
+    hard: "Hard",
+    shop: "SHOP",
+    menu: "MENU",
+    settings: "SETTINGS",
+    save: "SAVED",
+    preview: "Preview",
+    dailyReward: "DAILY REWARD",
+    claim: "CLAIM",
+    claimed: "CLAIMED",
+    ready: "Ready",
+    nextIn: "Next in",
+    saveRun: "Save run",
+    savedRun: "Saved run",
+    noSavedRun: "No saved run",
+    powerups: "Power-ups",
+    shield: "Shield",
+    slowmo: "Slow Motion",
+    magnetCoins: "Magnet Coins",
+    active: "Active",
+    langBtn: "RO",
+    soundOn: "SOUND ON",
+    soundOff: "SOUND OFF",
+    pause: "PAUSE",
+    darkOn: "DARK ON",
+    darkOff: "DARK OFF",
+    achievements: "Achievements",
+    unlocked: "Unlocked",
+    firstScore: "First point",
+    combo3: "Combo x3",
+    score10: "Score 10",
+    survivor: "Survivor",
+    flawless: "No damage 15s",
+    skins: "Ball skins",
+    themes: "Background themes",
+    equipped: "Equipped",
+    equip: "Equip",
+    buy: "Buy",
+    classic: "Classic",
+    neon: "Neon",
+    lava: "Lava",
+    ice: "Ice",
+    galaxy: "Galaxy",
+    gold: "Gold",
+    sky: "Sky",
+    sunset: "Sunset",
+    midnight: "Midnight",
+    forest: "Forest",
+    candy: "Candy",
+    bossWarning: "BOSS INCOMING!",
+    music: "Music",
+    vibration: "Vibration",
+    trails: "Trail",
+    highContrast: "High contrast",
+    bossRate: "Boss rate",
+    low: "Low",
+    normal: "Normal",
+    high: "High",
+    back: "BACK",
+    notEnoughCoins: "Not enough coins",
+    skinTab: "SKINS",
+    themeTab: "THEMES",
+    bossTab: "INFO",
+    bossInfo: "Bosses appear periodically and use different attack patterns.",
+    spinner: "Spinner",
+    crusher: "Crusher",
+    beam: "Beam",
+    magnet: "Magnet",
+    selected: "Selected",
+    rewardCollected: "Reward collected",
+    shieldUsed: "Shield active",
+    resumeSaved: "Run restored",
+    upgrades: "UPGRADES",
+    missions: "MISSIONS",
+    leaderboard: "LEADERBOARD",
+    hpUp: "+Max HP",
+    coinUp: "Coin multiplier",
+    slowmoUp: "Slowmo duration",
+    shieldUp: "Shield duration",
+    buyUpgrade: "UPGRADE",
+    missionDaily: "Daily missions",
+    missionClaim: "REWARD",
+    completed: "DONE",
+    tutorialMove: "Tap/drag to move",
+    tutorialWalls: "Avoid walls",
+    tutorialBoss: "Defeat the boss and survive",
+    phase: "Phase",
+    rage: "RAGE MODE"
+  }
+};
+
+let currentLang = localStorage.getItem("bounceBallV7Lang") || "ro";
+function tr(key) { return LANG[currentLang][key] || key; }
+
+const STORE = {
+  best: "bounceBallV7Best",
+  bank: "bounceBallV7Bank",
+  achievements: "bounceBallV7Achievements",
+  settings: "bounceBallV7Settings",
+  ownedSkins: "bounceBallV7OwnedSkins",
+  ownedThemes: "bounceBallV7OwnedThemes",
+  selectedSkin: "bounceBallV7SelectedSkin",
+  selectedTheme: "bounceBallV7SelectedTheme",
+  lang: "bounceBallV7Lang",
+  savedRun: "bounceBallV7SavedRun",
+  dailyReward: "bounceBallV7DailyReward",
+  upgrades: "bounceBallV7Upgrades",
+  playerData: "bounceBallV7PlayerData",
+  missions: "bounceBallV7Missions",
+  tutorialSeen: "bounceBallV7TutorialSeen"
+};
+
+const SKINS = [
+  { id: "classic", name: "classic", price: 0, kind: "solid" },
+  { id: "neon", name: "neon", price: 30, kind: "neon" },
+  { id: "lava", name: "lava", price: 60, kind: "lava" },
+  { id: "ice", name: "ice", price: 75, kind: "ice" },
+  { id: "galaxy", name: "galaxy", price: 110, kind: "galaxy" },
+  { id: "gold", name: "gold", price: 145, kind: "gold" }
+];
+
+const THEMES = [
+  { id: "sky", name: "sky", price: 0, type: "light" },
+  { id: "sunset", name: "sunset", price: 40, type: "warm" },
+  { id: "midnight", name: "midnight", price: 65, type: "dark" },
+  { id: "forest", name: "forest", price: 80, type: "green" },
+  { id: "candy", name: "candy", price: 110, type: "pink" }
+];
+
+const BOSS_TYPES = ["spinner", "crusher", "beam", "magnet"];
+const POWERUP_TYPES = ["shield", "slowmo", "magnetCoins"];
+
+let gameScreen = 0; // 0 menu, 1 play, 2 over, 3 pause, 4 shop, 5 settings, 6 missions
+let difficulty = "medium";
+let shopTab = "skins";
+let previewSkin = null;
+let previewTheme = null;
+
+let score = 0;
+let bestScore = Number(localStorage.getItem(STORE.best) || 0);
+let coinBank = Number(localStorage.getItem(STORE.bank) || 0);
+let runCoins = 0;
+
+let upgrades = {
+  hp: 0,
+  coins: 0,
+  slowmo: 0,
+  shield: 0
+};
+try {
+  const u = JSON.parse(localStorage.getItem(STORE.upgrades) || "null");
+  if (u) upgrades = { ...upgrades, ...u };
+} catch (e) {}
+
+let maxHealth = 100;
+let health = 100;
+let healthDecrease = 10;
+
+let gravity = 0.18;
+let airfriction = 0.00001;
+let friction = 0.18;
+
+let ballX, ballY;
+let ballSpeedVert = 0;
+let ballSpeedHorizon = 0;
+let ballSize;
+let racketX, racketY;
+let racketTargetX, racketTargetY;
+let racketWidth;
+let racketHeight;
+let wallSpeed;
+let wallBaseSpeed;
+let wallInterval;
+let lastAddTime = 0;
+let minGapHeight;
+let maxGapHeight;
+let wallWidth;
+let walls = [];
+let coins = [];
+let powerups = [];
+let particles = [];
+let trail = [];
+let uiScale = 1;
+
+let combo = 0;
+let comboTimer = 0;
+let comboMultiplier = 1;
+let noDamageTimer = 0;
+let achievementToasts = [];
+let floatingTexts = [];
+let warningTimer = 0;
+let settingsToastTimer = 0;
+let dailyRewardAmount = 25;
+let hitFlash = 0;
+let screenShake = 0;
+let bossZoom = 0;
+let tutorialTimer = 0;
+let firstRunTutorial = localStorage.getItem(STORE.tutorialSeen) !== "1";
+
+let settings = {
+  soundEnabled: true,
+  vibrationEnabled: true,
+  darkMode: false,
+  trailEnabled: true,
+  highContrast: false,
+  musicEnabled: false,
+  bossRate: "normal"
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE.settings) || "null");
+  if (saved) settings = { ...settings, ...saved };
+} catch (e) {}
+
+let achievements = {
+  firstScore: false,
+  combo3: false,
+  score10: false,
+  survivor: false,
+  flawless: false
+};
+try {
+  const savedAchievements = localStorage.getItem(STORE.achievements);
+  if (savedAchievements) achievements = JSON.parse(savedAchievements);
+} catch (e) {}
+
+let ownedSkins = ["classic"];
+let ownedThemes = ["sky"];
+try {
+  const s = JSON.parse(localStorage.getItem(STORE.ownedSkins) || "null");
+  if (Array.isArray(s) && s.length) ownedSkins = s;
+} catch (e) {}
+try {
+  const t = JSON.parse(localStorage.getItem(STORE.ownedThemes) || "null");
+  if (Array.isArray(t) && t.length) ownedThemes = t;
+} catch (e) {}
+
+let selectedSkin = localStorage.getItem(STORE.selectedSkin) || "classic";
+let selectedTheme = localStorage.getItem(STORE.selectedTheme) || "sky";
+
+let audioCtx = null;
+let musicOsc = null;
+let musicGain = null;
+
+let savedRunExists = false;
+let dailyRewardState = { lastClaimDay: null };
+try {
+  const d = JSON.parse(localStorage.getItem(STORE.dailyReward) || "null");
+  if (d) dailyRewardState = { ...dailyRewardState, ...d };
+} catch (e) {}
+
+let boss = null;
+let nextBossScore = 7;
+let activePowerups = {
+  shield: 0,
+  slowmo: 0,
+  magnetCoins: 0
+};
+
+let missions = [];
+let leaderboard = [];
+
+let startBtn, continueBtn, restartBtn, resumeBtn, shopBtn, settingsBtn, menuBtn, backBtn, missionsBtn;
+let langBtn, soundBtn, pauseBtn, darkBtn, saveRunBtn, dailyBtn;
+let diffEasyBtn, diffMediumBtn, diffHardBtn;
+let settingsButtons = {};
+let shopButtons = [];
+let shopTabButtons = {};
+let missionButtons = [];
+let upgradeButtons = [];
+
+function saveSettings() { localStorage.setItem(STORE.settings, JSON.stringify(settings)); }
+function saveOwnership() {
+  localStorage.setItem(STORE.ownedSkins, JSON.stringify(ownedSkins));
+  localStorage.setItem(STORE.ownedThemes, JSON.stringify(ownedThemes));
+  localStorage.setItem(STORE.selectedSkin, selectedSkin);
+  localStorage.setItem(STORE.selectedTheme, selectedTheme);
+  persistPlayerData();
+}
+function saveLang() { localStorage.setItem(STORE.lang, currentLang); }
+function saveUpgrades() {
+  localStorage.setItem(STORE.upgrades, JSON.stringify(upgrades));
+  applyUpgradeStats();
+  persistPlayerData();
+}
+function persistPlayerData() {
+  const playerData = {
+    coins: coinBank,
+    upgrades,
+    skins: ownedSkins,
+    themes: ownedThemes,
+    stats: { bestScore, totalRunsCoins: coinBank }
+  };
+  localStorage.setItem(STORE.playerData, JSON.stringify(playerData));
+}
+function isOwnedSkin(id) { return ownedSkins.includes(id); }
+function isOwnedTheme(id) { return ownedThemes.includes(id); }
+function addFloatingText(txt, x, y, col) { floatingTexts.push({ text: txt, x, y, life: 65, col: col || [255,255,255] }); }
+function getPreviewSkin() { return previewSkin || selectedSkin; }
+function getPreviewTheme() { return previewTheme || selectedTheme; }
+function getDayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+function canClaimDailyReward() { return dailyRewardState.lastClaimDay !== getDayKey(); }
+function saveDailyRewardState() { localStorage.setItem(STORE.dailyReward, JSON.stringify(dailyRewardState)); }
+function updateSavedRunFlag() { savedRunExists = !!localStorage.getItem(STORE.savedRun); }
+
+function getUpgradeCost(key) {
+  const level = upgrades[key] || 0;
+  const base = { hp: 35, coins: 60, slowmo: 55, shield: 55 }[key] || 50;
+  return base + level * 25;
+}
+function applyUpgradeStats() {
+  maxHealth = 100 + upgrades.hp * 10;
+  if (health > maxHealth) health = maxHealth;
+}
+function getCoinMultiplier() { return 1 + upgrades.coins * 0.25; }
+function getSlowmoDuration() { return 60 * (8 + upgrades.slowmo * 2); }
+function getShieldDuration() { return 60 * (10 + upgrades.shield * 2); }
+function getMissionProgressValue(m) {
+  if (m.type === "score") return min(score, m.target);
+  if (m.type === "coins") return min(runCoins, m.target);
+  if (m.type === "combo") return min(combo, m.target);
+  if (m.type === "boss") return min((m.localBossDone || 0), m.target);
+  return 0;
+}
+
+function buildMissions() {
+  const day = getDayKey();
+  const raw = localStorage.getItem(STORE.missions);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed.day === day && Array.isArray(parsed.items)) {
+        missions = parsed.items;
+        return;
+      }
+    } catch (e) {}
+  }
+  missions = [
+    { id: "m1", type: "score", label: "Reach score 8", target: 8, reward: 20, claimed: false },
+    { id: "m2", type: "coins", label: "Collect 15 coins", target: 15, reward: 25, claimed: false },
+    { id: "m3", type: "combo", label: "Reach combo 6", target: 6, reward: 30, claimed: false },
+    { id: "m4", type: "boss", label: "Survive 1 boss", target: 1, reward: 40, claimed: false, localBossDone: 0 }
+  ];
+  localStorage.setItem(STORE.missions, JSON.stringify({ day, items: missions }));
+}
+function saveMissions() {
+  localStorage.setItem(STORE.missions, JSON.stringify({ day: getDayKey(), items: missions }));
+}
+function generateLeaderboard() {
+  const names = ["Nova", "PixelFox", "Rift", "Zen", "Blaze", "Orbit", "Astra", "Viper"];
+  leaderboard = [];
+  for (let i = 0; i < 7; i++) leaderboard.push({ name: names[i], score: max(3, bestScore - floor(random(0, 9))) });
+  leaderboard.push({ name: "YOU", score: bestScore });
+  leaderboard.sort((a,b)=>b.score-a.score);
+}
+function claimDailyReward() {
+  if (!canClaimDailyReward()) return;
+  coinBank += dailyRewardAmount;
+  dailyRewardState.lastClaimDay = getDayKey();
+  localStorage.setItem(STORE.bank, String(coinBank));
+  saveDailyRewardState();
+  persistPlayerData();
+  soundAchievement();
+  addFloatingText(`+${dailyRewardAmount} ${tr("coins")}`, width / 2, height * 0.28, [241,196,15]);
+}
+function buyUpgrade(key) {
+  const cost = getUpgradeCost(key);
+  if (coinBank < cost) {
+    addFloatingText(tr("notEnoughCoins"), width / 2, height * 0.2, [231,76,60]);
+    soundHit();
+    return;
+  }
+  coinBank -= cost;
+  upgrades[key] += 1;
+  localStorage.setItem(STORE.bank, String(coinBank));
+  saveUpgrades();
+  soundAchievement();
+  addFloatingText(`+1 ${tr(key === 'hp' ? 'hpUp' : key === 'coins' ? 'coinUp' : key === 'slowmo' ? 'slowmoUp' : 'shieldUp')}`, width / 2, height * 0.22, [46,204,113]);
+}
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function playTone(freq, duration, type, volume) {
+  if (!settings.soundEnabled) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.value = freq;
+  gain.gain.value = volume || 0.03;
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(volume || 0.03, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+function updateMusic() {
+  ensureAudio();
+  if (!audioCtx) return;
+  if (settings.musicEnabled && gameScreen === 1) {
+    if (!musicOsc) {
+      musicOsc = audioCtx.createOscillator();
+      musicGain = audioCtx.createGain();
+      musicOsc.type = "triangle";
+      musicOsc.frequency.value = 146;
+      musicGain.gain.value = 0.008;
+      musicOsc.connect(musicGain);
+      musicGain.connect(audioCtx.destination);
+      musicOsc.start();
+    }
+    musicOsc.frequency.setValueAtTime(140 + sin(frameCount * 0.02) * 18, audioCtx.currentTime);
+  } else if (musicOsc) {
+    try { musicOsc.stop(); } catch (e) {}
+    musicOsc.disconnect();
+    musicGain.disconnect();
+    musicOsc = null;
+    musicGain = null;
+  }
+}
+function soundBounce() { playTone(360, 0.07, "sine", 0.03); }
+function soundScore() { playTone(520, 0.05, "triangle", 0.04); setTimeout(() => playTone(690, 0.08, "triangle", 0.03), 35); }
+function soundHit() { playTone(180, 0.12, "square", 0.035); }
+function soundGameOver() { playTone(220, 0.12, "sawtooth", 0.03); setTimeout(() => playTone(160, 0.18, "sawtooth", 0.025), 90); }
+function soundAchievement() { playTone(700, 0.06, "sine", 0.04); setTimeout(() => playTone(880, 0.08, "sine", 0.03), 45); }
+function soundCoin() { playTone(840, 0.06, "triangle", 0.03); }
+function soundBoss() { playTone(120, 0.2, "sawtooth", 0.04); }
+function vibrate(ms) { if (settings.vibrationEnabled && navigator.vibrate) navigator.vibrate(ms); }
+
+function setup() {
+  const s = getCanvasSize();
+  createCanvas(s.w, s.h);
+  setupSizes();
+  applyUpgradeStats();
+  applyDifficultySettings();
+  resetPositions();
+  updateSavedRunFlag();
+  buildMissions();
+  generateLeaderboard();
+  persistPlayerData();
+  smooth();
+}
+function getCanvasSize() {
+  const w = min(windowWidth - 10, 560);
+  const h = min(windowHeight - 10, 820);
+  return { w, h };
+}
+function setupSizes() {
+  uiScale = min(width / 560, height / 820);
+  ballSize = 22 * uiScale;
+  racketWidth = 116 * uiScale;
+  racketHeight = 14 * uiScale;
+  wallWidth = 78 * uiScale;
+}
+function applyDifficultySettings() {
+  if (difficulty === "easy") {
+    gravity = 0.16; friction = 0.19; wallBaseSpeed = 2.7 * uiScale; wallInterval = 1500; minGapHeight = 225 * uiScale; maxGapHeight = 300 * uiScale; healthDecrease = 8;
+  } else if (difficulty === "hard") {
+    gravity = 0.20; friction = 0.17; wallBaseSpeed = 4.0 * uiScale; wallInterval = 1020; minGapHeight = 158 * uiScale; maxGapHeight = 220 * uiScale; healthDecrease = 13;
+  } else {
+    gravity = 0.18; friction = 0.18; wallBaseSpeed = 3.2 * uiScale; wallInterval = 1240; minGapHeight = 190 * uiScale; maxGapHeight = 260 * uiScale; healthDecrease = 10;
+  }
+  wallSpeed = wallBaseSpeed;
+}
+function resetPositions() {
+  ballX = width * 0.28;
+  ballY = height * 0.25;
+  ballSpeedVert = 0;
+  ballSpeedHorizon = 0;
+  racketX = width * 0.5;
+  racketY = height * 0.80;
+  racketTargetX = racketX;
+  racketTargetY = racketY;
+  trail = [];
+}
+function windowResized() {
+  const s = getCanvasSize();
+  resizeCanvas(s.w, s.h);
+  setupSizes();
+  applyUpgradeStats();
+  applyDifficultySettings();
+  resetToMenu();
+}
+
+function draw() {
+  updateMusic();
+  pushScreenFX();
+  drawBackgroundDecor();
+
+  if (gameScreen === 1) {
+    if (settings.trailEnabled) updateTrail();
+    updateParticles();
+    updateFloatingTexts();
+    updateCombo();
+    updateTimers();
+    updateBossWarning();
+    updatePowerups();
+    updateScreenFX();
+  } else {
+    updateParticles();
+    updateFloatingTexts();
+    updateScreenFX();
+  }
+
+  drawParticles();
+  if (settings.trailEnabled) drawTrail();
+
+  if (gameScreen === 0) drawMenuScreen();
+  else if (gameScreen === 1) drawGameScreen();
+  else if (gameScreen === 2) drawGameOverScreen();
+  else if (gameScreen === 3) drawPausedScreen();
+  else if (gameScreen === 4) drawShopScreen();
+  else if (gameScreen === 5) drawSettingsScreen();
+  else if (gameScreen === 6) drawMissionsScreen();
+
+  drawAchievementToasts();
+  drawFloatingTexts();
+  drawHitFlash();
+  pop();
+}
+
+function drawMenuScreen() {
+  setupMenuButtons();
+  drawTopButtons();
+  textAlign(CENTER, CENTER);
+  fill(getTextMain());
+  textSize(40 * uiScale);
+  text(tr("title"), width / 2, height * 0.11);
+  textSize(14 * uiScale);
+  fill(getTextSoft());
+  text(tr("subtitle"), width / 2, height * 0.16);
+  drawShowcase();
+  fill(getTextMain());
+  textSize(16 * uiScale);
+  text(tr("difficulty"), width / 2, height * 0.47);
+  drawDifficultyButtons();
+  drawBestBadge();
+  drawCoinsBadge();
+  drawDailyRewardPanel();
+  drawLeaderboardPanel();
+  drawUpgradePanel();
+  drawButton(startBtn, color(52, 152, 219), tr("start"), color(255), false);
+  if (savedRunExists) drawButton(continueBtn, color(46, 204, 113), tr("continueRun"), color(255), false);
+  drawButton(shopBtn, color(155, 89, 182), tr("shop"), color(255), false);
+  drawButton(settingsBtn, color(241, 196, 15), tr("settings"), color(44,62,80), false);
+  drawButton(missionsBtn, color(230,126,34), tr("missions"), color(255), false);
+}
+
+function drawGameScreen() {
+  setupTopButtons();
+  drawTopButtons();
+  updateRacketPosition();
+  wallAdder();
+  wallHandler();
+  powerupAdder();
+  powerupHandler();
+  coinHandler();
+  bossHandler();
+  drawWalls();
+  drawCoins();
+  drawPowerups();
+  drawBoss();
+  drawRacket();
+  watchRacketBounce();
+  drawBall();
+  applyGravity();
+  applyHorizontalSpeed();
+  keepInScreen();
+  drawHUD();
+  drawBossWarning();
+  drawTutorialOverlay();
+}
+
+function drawGameOverScreen() {
+  setupGameOverButtons();
+  drawTopButtons();
+  textAlign(CENTER, CENTER);
+  fill(getTextMain());
+  textSize(28 * uiScale);
+  text(tr("gameOver"), width / 2, height * 0.18);
+  textSize(16 * uiScale);
+  fill(getTextSoft());
+  text(tr("score"), width / 2, height * 0.28);
+  fill(getTextMain());
+  textSize(76 * uiScale);
+  text(score, width / 2, height * 0.40);
+  textSize(18 * uiScale);
+  text(`${tr("best")}: ${bestScore}`, width / 2, height * 0.54);
+  text(`${tr("earned")}: +${Math.floor(runCoins)} ${tr("coins")}`, width / 2, height * 0.60);
+  text(`${tr("totalCoins")}: ${coinBank}`, width / 2, height * 0.66);
+  drawButton(restartBtn, color(46, 204, 113), tr("restart"), color(255), false);
+  drawButton(menuBtn, getCardColor(), tr("menu"), getTextMain(), false);
+}
+
+function drawPausedScreen() {
+  drawFrozenGame();
+  setupPausedButtons();
+  fill(settings.darkMode ? color(0,0,0,120) : color(0,0,0,90));
+  rectMode(CORNER);
+  rect(0, 0, width, height);
+  textAlign(CENTER, CENTER);
+  fill(255);
+  textSize(32 * uiScale);
+  text(tr("paused"), width / 2, height * 0.24);
+  drawButton(resumeBtn, color(241, 196, 15), tr("resume"), color(44,62,80), false);
+  drawButton(saveRunBtn, color(52, 152, 219), tr("saveRun"), color(255), false);
+  drawButton(restartBtn, color(46, 204, 113), tr("restart"), color(255), false);
+  drawButton(menuBtn, getCardColor(), tr("menu"), getTextMain(), false);
+  drawTopButtons();
+}
+
+function drawShopScreen() {
+  setupShopButtons();
+  drawTopButtons();
+  drawButton(backBtn, getCardColor(), tr("back"), getTextMain(), true);
+  textAlign(CENTER, CENTER);
+  fill(getTextMain());
+  textSize(30 * uiScale);
+  text(tr("shop"), width / 2, height * 0.08);
+  textSize(15 * uiScale);
+  text(`${tr("totalCoins")}: ${coinBank}`, width / 2, height * 0.13);
+  drawShopTabs();
+  drawPreviewPanel();
+  if (shopTab === "skins") drawStoreGrid(SKINS, "skin", height * 0.56);
+  else if (shopTab === "themes") drawStoreGrid(THEMES, "theme", height * 0.56);
+  else drawBossInfoPanel();
+}
+
+function drawSettingsScreen() {
+  setupSettingsButtons();
+  drawTopButtons();
+  drawButton(backBtn, getCardColor(), tr("back"), getTextMain(), true);
+  textAlign(CENTER, CENTER);
+  fill(getTextMain());
+  textSize(30 * uiScale);
+  text(tr("settings"), width / 2, height * 0.10);
+  const cardX = width / 2;
+  const cardY = height * 0.50;
+  const cardW = 340 * uiScale;
+  const cardH = 420 * uiScale;
+  noStroke();
+  fill(getCardColor());
+  rectMode(CENTER);
+  rect(cardX, cardY, cardW, cardH, 22);
+  drawSettingsRow(cardX, cardY - 140 * uiScale, tr("soundOn").replace(" ON", ""), settings.soundEnabled, settingsButtons.sound);
+  drawSettingsRow(cardX, cardY - 84 * uiScale, tr("music"), settings.musicEnabled, settingsButtons.music);
+  drawSettingsRow(cardX, cardY - 28 * uiScale, tr("vibration"), settings.vibrationEnabled, settingsButtons.vibration);
+  drawSettingsRow(cardX, cardY + 28 * uiScale, tr("trails"), settings.trailEnabled, settingsButtons.trail);
+  drawSettingsRow(cardX, cardY + 84 * uiScale, tr("darkOn").replace(" ON", ""), settings.darkMode, settingsButtons.dark);
+  drawSettingsRow(cardX, cardY + 140 * uiScale, tr("highContrast"), settings.highContrast, settingsButtons.contrast);
+  fill(getTextMain());
+  textSize(15 * uiScale);
+  text(tr("bossRate"), width / 2, height * 0.84);
+  drawBossRateButtons();
+  if (settingsToastTimer > 0) {
+    fill(46, 204, 113, min(220, settingsToastTimer * 6));
+    rect(width / 2, height * 0.92, 120 * uiScale, 30 * uiScale, 10);
+    fill(255);
+    textSize(13 * uiScale);
+    text(tr("save"), width / 2, height * 0.92);
+  }
+}
+
+function drawMissionsScreen() {
+  setupMissionButtons();
+  drawTopButtons();
+  drawButton(backBtn, getCardColor(), tr("back"), getTextMain(), true);
+  fill(getTextMain());
+  textAlign(CENTER, CENTER);
+  textSize(30 * uiScale);
+  text(tr("missions"), width / 2, height * 0.08);
+  textSize(14 * uiScale);
+  text(tr("missionDaily"), width / 2, height * 0.12);
+  missionButtons = [];
+  for (let i = 0; i < missions.length; i++) {
+    drawMissionCard(missions[i], i);
+  }
+}
+
+function drawMissionCard(m, idx) {
+  const x = width / 2;
+  const y = height * (0.24 + idx * 0.16);
+  const w = 360 * uiScale;
+  const h = 92 * uiScale;
+  const progress = getMissionProgressValue(m);
+  const pct = constrain(progress / m.target, 0, 1);
+  noStroke();
+  fill(getCardColor());
+  rectMode(CENTER);
+  rect(x, y, w, h, 18);
+  fill(getTextMain());
+  textAlign(LEFT, CENTER);
+  textSize(14 * uiScale);
+  text(m.label, x - 160 * uiScale, y - 22 * uiScale);
+  fill(getTextSoft());
+  textSize(11 * uiScale);
+  text(`${progress}/${m.target}`, x - 160 * uiScale, y - 2 * uiScale);
+  fill(settings.darkMode ? 70 : 215);
+  rectMode(CORNER);
+  rect(x - 160 * uiScale, y + 10 * uiScale, 220 * uiScale, 12 * uiScale, 8);
+  fill(46,204,113);
+  rect(x - 160 * uiScale, y + 10 * uiScale, 220 * uiScale * pct, 12 * uiScale, 8);
+  fill(getTextMain());
+  textSize(12 * uiScale);
+  text(`+${m.reward} ${tr("coins")}`, x + 78 * uiScale, y - 20 * uiScale);
+  const btn = { x: x + 108 * uiScale, y: y + 14 * uiScale, w: 90 * uiScale, h: 28 * uiScale, missionId: m.id };
+  missionButtons.push(btn);
+  const complete = progress >= m.target;
+  if (m.claimed) drawButton(btn, color(149,165,166), tr("claimed"), color(255), true);
+  else if (complete) drawButton(btn, color(46,204,113), tr("missionClaim"), color(255), true);
+  else drawButton(btn, color(52,152,219), tr("completed"), color(255), true);
+}
+
+function drawFrozenGame() {
+  drawWalls(); drawCoins(); drawPowerups(); drawBoss(); drawRacket(); drawBall(); drawHUD();
+}
+
+function setupTopButtons() {
+  langBtn = { x: width - 52 * uiScale, y: 38 * uiScale, w: 44 * uiScale, h: 28 * uiScale };
+  soundBtn = { x: 74 * uiScale, y: 38 * uiScale, w: 110 * uiScale, h: 28 * uiScale };
+  pauseBtn = { x: width / 2, y: 38 * uiScale, w: 90 * uiScale, h: 28 * uiScale };
+  darkBtn = { x: width * 0.28, y: 38 * uiScale, w: 100 * uiScale, h: 28 * uiScale };
+}
+function setupMenuButtons() {
+  startBtn = { x: width * 0.22, y: height * 0.94, w: 100 * uiScale, h: 42 * uiScale };
+  continueBtn = { x: width * 0.50, y: height * 0.94, w: 150 * uiScale, h: 42 * uiScale };
+  shopBtn = { x: width * 0.78, y: height * 0.88, w: 110 * uiScale, h: 42 * uiScale };
+  settingsBtn = { x: width * 0.22, y: height * 0.88, w: 110 * uiScale, h: 42 * uiScale };
+  missionsBtn = { x: width * 0.50, y: height * 0.88, w: 110 * uiScale, h: 42 * uiScale };
+  diffEasyBtn = { x: width * 0.28, y: height * 0.52, w: 100 * uiScale, h: 42 * uiScale };
+  diffMediumBtn = { x: width * 0.5, y: height * 0.52, w: 100 * uiScale, h: 42 * uiScale };
+  diffHardBtn = { x: width * 0.72, y: height * 0.52, w: 100 * uiScale, h: 42 * uiScale };
+  dailyBtn = { x: width * 0.76, y: height * 0.63, w: 96 * uiScale, h: 30 * uiScale };
+}
+function setupGameOverButtons() { restartBtn = { x: width / 2, y: height * 0.78, w: 190 * uiScale, h: 50 * uiScale }; menuBtn = { x: width / 2, y: height * 0.87, w: 190 * uiScale, h: 48 * uiScale }; }
+function setupPausedButtons() { resumeBtn = { x: width / 2, y: height * 0.42, w: 190 * uiScale, h: 48 * uiScale }; saveRunBtn = { x: width / 2, y: height * 0.52, w: 190 * uiScale, h: 48 * uiScale }; restartBtn = { x: width / 2, y: height * 0.62, w: 190 * uiScale, h: 48 * uiScale }; menuBtn = { x: width / 2, y: height * 0.72, w: 190 * uiScale, h: 46 * uiScale }; }
+function setupShopButtons() { backBtn = { x: 58 * uiScale, y: 38 * uiScale, w: 86 * uiScale, h: 28 * uiScale }; shopButtons = []; shopTabButtons = { skins: { x: width * 0.28, y: height * 0.18, w: 90 * uiScale, h: 34 * uiScale }, themes: { x: width * 0.50, y: height * 0.18, w: 100 * uiScale, h: 34 * uiScale }, info: { x: width * 0.72, y: height * 0.18, w: 90 * uiScale, h: 34 * uiScale } }; }
+function setupMissionButtons() { backBtn = { x: 58 * uiScale, y: 38 * uiScale, w: 86 * uiScale, h: 28 * uiScale }; }
+function setupSettingsButtons() {
+  backBtn = { x: 58 * uiScale, y: 38 * uiScale, w: 86 * uiScale, h: 28 * uiScale };
+  const x = width * 0.72;
+  const baseY = height * 0.50;
+  settingsButtons = {
+    sound: { x, y: baseY - 140 * uiScale, w: 88 * uiScale, h: 32 * uiScale },
+    music: { x, y: baseY - 84 * uiScale, w: 88 * uiScale, h: 32 * uiScale },
+    vibration: { x, y: baseY - 28 * uiScale, w: 88 * uiScale, h: 32 * uiScale },
+    trail: { x, y: baseY + 28 * uiScale, w: 88 * uiScale, h: 32 * uiScale },
+    dark: { x, y: baseY + 84 * uiScale, w: 88 * uiScale, h: 32 * uiScale },
+    contrast: { x, y: baseY + 140 * uiScale, w: 88 * uiScale, h: 32 * uiScale },
+    bossLow: { x: width * 0.30, y: height * 0.89, w: 86 * uiScale, h: 34 * uiScale },
+    bossNormal: { x: width * 0.50, y: height * 0.89, w: 86 * uiScale, h: 34 * uiScale },
+    bossHigh: { x: width * 0.70, y: height * 0.89, w: 86 * uiScale, h: 34 * uiScale }
+  };
+}
+function drawTopButtons() {
+  drawButton(langBtn, getCardColor(), tr("langBtn"), getTextMain(), true);
+  drawButton(soundBtn, getCardColor(), settings.soundEnabled ? tr("soundOn") : tr("soundOff"), getTextMain(), true);
+  drawButton(darkBtn, getCardColor(), settings.darkMode ? tr("darkOn") : tr("darkOff"), getTextMain(), true);
+  if (gameScreen === 1 || gameScreen === 3) drawButton(pauseBtn, getCardColor(), tr("pause"), getTextMain(), true);
+}
+function drawDifficultyButtons() { drawDifficultyButton(diffEasyBtn, tr("easy"), difficulty === "easy"); drawDifficultyButton(diffMediumBtn, tr("medium"), difficulty === "medium"); drawDifficultyButton(diffHardBtn, tr("hard"), difficulty === "hard"); }
+function drawDifficultyButton(btn, label, active) { drawButton(btn, active ? color(52, 152, 219) : getCardColor(), label, active ? color(255) : getTextMain(), true); }
+function drawButton(btn, bg, label, txt, compact) {
+  if (!btn) return;
+  rectMode(CENTER);
+  noStroke();
+  fill(0, 0, 0, settings.darkMode ? 28 : 18);
+  rect(btn.x, btn.y + 4 * uiScale, btn.w, btn.h, 16);
+  fill(bg);
+  rect(btn.x, btn.y, btn.w, btn.h, 16);
+  fill(255, 255, 255, settings.darkMode ? 16 : 52);
+  rect(btn.x, btn.y - btn.h * 0.18, btn.w * 0.78, btn.h * 0.22, 14);
+  fill(txt);
+  textAlign(CENTER, CENTER);
+  textSize((compact ? 11 : 16) * uiScale);
+  text(label, btn.x, btn.y + 1 * uiScale);
+}
+function drawBestBadge() {
+  noStroke(); fill(getCardColor()); rectMode(CENTER); rect(width * 0.26, height * 0.58, 140 * uiScale, 40 * uiScale, 14); fill(getTextMain()); textSize(15 * uiScale); textAlign(CENTER, CENTER); text(`${tr("best")}: ${bestScore}`, width * 0.26, height * 0.58);
+}
+function drawCoinsBadge() {
+  noStroke(); fill(getCardColor()); rect(width * 0.74, height * 0.58, 150 * uiScale, 40 * uiScale, 14); fill(getTextMain()); textSize(15 * uiScale); text(`${tr("coins")}: ${coinBank}`, width * 0.74, height * 0.58);
+}
+function drawDailyRewardPanel() {
+  noStroke(); fill(getCardColor()); rectMode(CENTER); rect(width / 2, height * 0.66, 340 * uiScale, 66 * uiScale, 16); fill(getTextMain()); textAlign(LEFT, CENTER); textSize(15 * uiScale); text(tr("dailyReward"), width * 0.20, height * 0.64); textSize(12 * uiScale); text(canClaimDailyReward() ? `${tr("ready")}: +${dailyRewardAmount}` : tr("claimed"), width * 0.20, height * 0.68); drawButton(dailyBtn, canClaimDailyReward() ? color(46,204,113) : color(149,165,166), canClaimDailyReward() ? tr("claim") : tr("claimed"), color(255), true);
+}
+function drawLeaderboardPanel() {
+  noStroke();
+  fill(getCardColor());
+  rectMode(CENTER);
+  rect(width * 0.24, height * 0.79, 180 * uiScale, 170 * uiScale, 16);
+  fill(getTextMain());
+  textAlign(CENTER, CENTER);
+  textSize(15 * uiScale);
+  text(tr("leaderboard"), width * 0.24, height * 0.72);
+  textAlign(LEFT, CENTER);
+  for (let i = 0; i < min(3, leaderboard.length); i++) {
+    const rowY = height * (0.76 + i * 0.05);
+    const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : "🥉";
+    textSize(12 * uiScale);
+    text(`${medal} ${leaderboard[i].name}`, width * 0.11, rowY);
+    text(`${leaderboard[i].score}`, width * 0.30, rowY);
+  }
+}
+function drawUpgradePanel() {
+  noStroke();
+  fill(getCardColor());
+  rectMode(CENTER);
+  rect(width * 0.72, height * 0.79, 200 * uiScale, 170 * uiScale, 16);
+  fill(getTextMain());
+  textAlign(CENTER, CENTER);
+  textSize(15 * uiScale);
+  text(tr("upgrades"), width * 0.72, height * 0.72);
+  upgradeButtons = [];
+  const rows = [
+    { key: "hp", label: tr("hpUp") },
+    { key: "coins", label: tr("coinUp") },
+    { key: "slowmo", label: tr("slowmoUp") },
+    { key: "shield", label: tr("shieldUp") }
+  ];
+  for (let i = 0; i < rows.length; i++) {
+    const y = height * (0.76 + i * 0.035);
+    fill(getTextMain());
+    textAlign(LEFT, CENTER);
+    textSize(10 * uiScale);
+    text(`${rows[i].label} Lv.${upgrades[rows[i].key]}`, width * 0.57, y);
+    const btn = { x: width * 0.84, y, w: 56 * uiScale, h: 20 * uiScale, upgradeKey: rows[i].key };
+    upgradeButtons.push(btn);
+    drawButton(btn, color(52,152,219), `${getUpgradeCost(rows[i].key)}`, color(255), true);
+  }
+}
+function drawHUD() {
+  fill(getTextMain()); textAlign(LEFT, TOP); textSize(17 * uiScale);
+  text(`${tr("score")}: ${score}`, 16 * uiScale, 72 * uiScale);
+  text(`${tr("best")}: ${bestScore}`, 16 * uiScale, 96 * uiScale);
+  text(`${tr("combo")}: x${comboMultiplier}`, 16 * uiScale, 120 * uiScale);
+  text(`${tr("coins")}: ${Math.floor(coinBank + runCoins)}`, 16 * uiScale, 144 * uiScale);
+  drawHealthBar(); drawComboBar(); drawPowerupHUD(); drawBossPhaseHUD();
+}
+function drawHealthBar() {
+  const x = width - 128 * uiScale, y = 78 * uiScale, w = 100 * uiScale;
+  noStroke(); fill(settings.darkMode ? 70 : 205); rectMode(CORNER); rect(x, y, w, 10 * uiScale, 10);
+  if (health > 60) fill(46, 204, 113); else if (health > 30) fill(241, 196, 15); else fill(231, 76, 60);
+  rect(x, y, w * (health / maxHealth), 10 * uiScale, 10);
+}
+function drawComboBar() {
+  const x = width - 128 * uiScale, y = 98 * uiScale, w = 100 * uiScale;
+  noStroke(); fill(settings.darkMode ? 70 : 205); rect(x, y, w, 8 * uiScale, 10); fill(52, 152, 219); rect(x, y, w * (comboTimer / 240), 8 * uiScale, 10);
+}
+function drawPowerupHUD() {
+  const x = width - 132 * uiScale; let y = 124 * uiScale;
+  const entries = [["shield", tr("shield"), [52,152,219]], ["slowmo", tr("slowmo"), [155,89,182]], ["magnetCoins", tr("magnetCoins"), [241,196,15]]];
+  textAlign(LEFT, TOP); textSize(10.5 * uiScale);
+  for (const [key, label, col] of entries) {
+    if (activePowerups[key] > 0) {
+      noStroke(); fill(col[0], col[1], col[2], 170); rectMode(CORNER); rect(x, y, 104 * uiScale, 18 * uiScale, 8); fill(255); text(`${label}: ${ceil(activePowerups[key] / 60)}s`, x + 6 * uiScale, y + 4 * uiScale); y += 22 * uiScale;
+    }
+  }
+}
+function drawBossPhaseHUD() {
+  if (!boss || !boss.maxHp) return;
+  const x = width * 0.33, y = 74 * uiScale, w = 130 * uiScale;
+  noStroke(); fill(settings.darkMode ? 70 : 205); rectMode(CORNER); rect(x, y, w, 10 * uiScale, 8);
+  fill(231,76,60); rect(x, y, w * (boss.hp / boss.maxHp), 10 * uiScale, 8);
+  fill(getTextMain()); textSize(11 * uiScale); textAlign(LEFT, TOP); text(`${tr("phase")} ${boss.phase}`, x, y + 14 * uiScale);
+  if (boss.phase === 3) { fill(231,76,60); text(tr("rage"), x + 58 * uiScale, y + 14 * uiScale); }
+}
+function drawShowcase() {
+  const cx = width / 2, cy = height * 0.32;
+  noStroke(); fill(settings.darkMode ? color(255,255,255,20) : color(255,255,255,160)); ellipse(cx, cy, 250 * uiScale, 250 * uiScale);
+  fill(getWallColor()); rectMode(CORNER); rect(cx - 130 * uiScale, cy - 95 * uiScale, 24 * uiScale, 190 * uiScale, 12); rect(cx + 106 * uiScale, cy - 95 * uiScale, 24 * uiScale, 190 * uiScale, 12);
+  drawBallSkin(cx, cy - 20 * uiScale, 28 * uiScale, selectedSkin); fill(getRacketColor()); rectMode(CENTER); rect(cx, cy + 54 * uiScale, 120 * uiScale, 14 * uiScale, 10);
+}
+function drawShopTabs() { drawDifficultyButton(shopTabButtons.skins, tr("skinTab"), shopTab === "skins"); drawDifficultyButton(shopTabButtons.themes, tr("themeTab"), shopTab === "themes"); drawDifficultyButton(shopTabButtons.info, tr("bossTab"), shopTab === "info"); }
+function drawPreviewPanel() {
+  const x = width / 2, y = height * 0.33;
+  noStroke(); fill(getCardColor()); rectMode(CENTER); rect(x, y, 360 * uiScale, 110 * uiScale, 18); fill(getTextMain()); textAlign(CENTER, CENTER); textSize(17 * uiScale); text(tr("preview"), x, y - 36 * uiScale); drawPreviewMiniArena(x, y + 4 * uiScale);
+}
+function drawPreviewMiniArena(cx, cy) {
+  const themeId = getPreviewTheme(), skinId = getPreviewSkin(), pal = getThemePalette(themeId);
+  push(); translate(cx, cy); noStroke(); fill(pal.card[0], pal.card[1], pal.card[2], 230); rectMode(CENTER); rect(0, 0, 280 * uiScale, 64 * uiScale, 14); fill(pal.wall[0], pal.wall[1], pal.wall[2]); rect(-112 * uiScale, 0, 20 * uiScale, 52 * uiScale, 8); rect(112 * uiScale, 0, 20 * uiScale, 52 * uiScale, 8); drawBallSkin(0, -6 * uiScale, 24 * uiScale, skinId); fill(pal.racket[0], pal.racket[1], pal.racket[2]); rect(0, 18 * uiScale, 88 * uiScale, 10 * uiScale, 8); pop();
+}
+function drawStoreGrid(items, category, centerY) {
+  const cols = 3, startX = width * 0.22, startY = centerY - 70 * uiScale, gapX = 110 * uiScale, gapY = 128 * uiScale;
+  for (let i = 0; i < items.length; i++) {
+    const col = i % cols, row = floor(i / cols);
+    const card = { x: startX + col * gapX, y: startY + row * gapY, w: 94 * uiScale, h: 108 * uiScale, item: items[i], category };
+    shopButtons.push(card); drawShopItem(card);
+  }
+}
+function drawShopItem(card) {
+  const item = card.item;
+  const owned = card.category === "skin" ? isOwnedSkin(item.id) : isOwnedTheme(item.id);
+  const equipped = card.category === "skin" ? selectedSkin === item.id : selectedTheme === item.id;
+  const selected = card.category === "skin" ? getPreviewSkin() === item.id : getPreviewTheme() === item.id;
+  noStroke(); fill(selected ? color(52,152,219,40) : getCardColor()); rectMode(CENTER); rect(card.x, card.y, card.w, card.h, 16);
+  if (card.category === "skin") drawBallSkin(card.x, card.y - 26 * uiScale, 24 * uiScale, item.id); else drawThemePreview(card.x, card.y - 26 * uiScale, 34 * uiScale, 22 * uiScale, item.id);
+  fill(getTextMain()); textAlign(CENTER, CENTER); textSize(10 * uiScale); text(tr(item.name), card.x, card.y + 2 * uiScale);
+  const btn = { x: card.x, y: card.y + 34 * uiScale, w: 70 * uiScale, h: 22 * uiScale };
+  card.actionBtn = btn;
+  if (equipped) drawButton(btn, color(46,204,113), tr("equipped"), color(255), true);
+  else if (owned) drawButton(btn, color(52,152,219), tr("equip"), color(255), true);
+  else drawButton(btn, color(155,89,182), `${tr("buy")} ${item.price}`, color(255), true);
+}
+function drawThemePreview(x, y, w, h, themeId) { const pal = getThemePalette(themeId); fill(pal.bg2[0], pal.bg2[1], pal.bg2[2]); rectMode(CENTER); rect(x, y, w, h, 8); fill(255,255,255,80); rect(x, y - 4 * uiScale, w * 0.7, h * 0.22, 6); }
+function drawBossInfoPanel() {
+  noStroke(); fill(getCardColor()); rectMode(CENTER); rect(width / 2, height * 0.60, 360 * uiScale, 300 * uiScale, 18); fill(getTextMain()); textAlign(CENTER, CENTER); textSize(15 * uiScale); text(tr("bossInfo"), width / 2, height * 0.43);
+  const labels = [tr("spinner"), tr("crusher"), tr("beam"), tr("magnet")], ys = [0.51, 0.61, 0.71, 0.81];
+  for (let i = 0; i < labels.length; i++) { drawBossIcon(width * 0.28, height * ys[i], BOSS_TYPES[i], 16 * uiScale); fill(getTextMain()); textAlign(LEFT, CENTER); textSize(14 * uiScale); text(labels[i], width * 0.36, height * ys[i]); }
+}
+function drawSettingsRow(cx, y, label, active, btn) { fill(getTextMain()); textAlign(LEFT, CENTER); textSize(15 * uiScale); text(label, cx - 120 * uiScale, y); drawButton(btn, active ? color(46, 204, 113) : color(149, 165, 166), active ? "ON" : "OFF", color(255), true); }
+function drawBossRateButtons() { drawDifficultyButton(settingsButtons.bossLow, tr("low"), settings.bossRate === "low"); drawDifficultyButton(settingsButtons.bossNormal, tr("normal"), settings.bossRate === "normal"); drawDifficultyButton(settingsButtons.bossHigh, tr("high"), settings.bossRate === "high"); }
+
+function getThemePalette(themeOverride) {
+  const theme = themeOverride || selectedTheme;
+  const palettes = {
+    sky: { bg1: [235,243,250], bg2: [214,230,244], bubble: [255,255,255,90], textMain: [44,62,80], textSoft: [95,108,122], card: [255,255,255,220], wall: [52,73,94], racket: [24,28,34] },
+    sunset: { bg1: [255,222,173], bg2: [255,153,102], bubble: [255,255,255,70], textMain: [72,40,28], textSoft: [110,70,50], card: [255,245,235,220], wall: [192,93,63], racket: [102,50,36] },
+    midnight: { bg1: [17,24,39], bg2: [30,41,59], bubble: [255,255,255,12], textMain: [240,244,248], textSoft: [180,190,205], card: [30,38,50,230], wall: [98,114,164], racket: [245,247,250] },
+    forest: { bg1: [214,237,223], bg2: [151,190,133], bubble: [255,255,255,55], textMain: [32,62,45], textSoft: [74,102,81], card: [245,255,247,220], wall: [59,109,76], racket: [28,56,38] },
+    candy: { bg1: [255,226,239], bg2: [255,177,210], bubble: [255,255,255,70], textMain: [90,40,68], textSoft: [130,70,96], card: [255,245,250,225], wall: [207,85,135], racket: [116,45,83] }
+  };
+  return palettes[theme] || palettes.sky;
+}
+function getTextMain() { const p = getThemePalette(); return color(p.textMain[0], p.textMain[1], p.textMain[2]); }
+function getTextSoft() { const p = getThemePalette(); return color(p.textSoft[0], p.textSoft[1], p.textSoft[2]); }
+function getCardColor() { const p = getThemePalette(); return color(p.card[0], p.card[1], p.card[2], p.card[3]); }
+function getWallColor() { const p = getThemePalette(); return color(p.wall[0], p.wall[1], p.wall[2]); }
+function getRacketColor() { const p = getThemePalette(); return color(p.racket[0], p.racket[1], p.racket[2]); }
+
+function drawBackgroundDecor() {
+  const p = getThemePalette(); background(p.bg1[0], p.bg1[1], p.bg1[2]); noStroke();
+  for (let i = 0; i < height; i += 2) { const amt = map(i, 0, height, 0, 1); fill(lerp(p.bg1[0], p.bg2[0], amt), lerp(p.bg1[1], p.bg2[1], amt), lerp(p.bg1[2], p.bg2[2], amt), 28); rect(0, i, width, 2); }
+  fill(p.bubble[0], p.bubble[1], p.bubble[2], p.bubble[3]); ellipse(width * 0.12, height * 0.1, 180 * uiScale, 180 * uiScale); ellipse(width * 0.88, height * 0.18, 240 * uiScale, 240 * uiScale); ellipse(width * 0.52, height * 0.92, 280 * uiScale, 120 * uiScale);
+}
+
+function pushScreenFX() {
+  if (screenShake > 0) translate(random(-5,5), random(-5,5));
+  if (bossZoom > 0) {
+    translate(width / 2, height / 2);
+    scale(1 + bossZoom * 0.01);
+    translate(-width / 2, -height / 2);
+  }
+}
+function updateScreenFX() {
+  if (screenShake > 0) screenShake--;
+  if (hitFlash > 0) hitFlash -= 12;
+  if (bossZoom > 0) bossZoom *= 0.9;
+}
+function triggerJuice(power) {
+  screenShake = max(screenShake, power || 8);
+  hitFlash = 120;
+}
+function drawHitFlash() {
+  if (hitFlash <= 0) return;
+  noStroke();
+  fill(255,255,255, min(80, hitFlash));
+  rectMode(CORNER);
+  rect(0,0,width,height);
+}
+function updateTrail() { trail.push({ x: ballX, y: ballY, size: ballSize, alpha: 180 }); if (trail.length > 12) trail.shift(); for (let i = 0; i < trail.length; i++) trail[i].alpha *= 0.9; }
+function drawTrail() { noStroke(); for (let i = 0; i < trail.length; i++) { const t = trail[i]; fill(52, 152, 219, t.alpha * 0.3); const sz = t.size * max(0.25, i / max(1, trail.length)); ellipse(t.x, t.y, sz, sz); } }
+function burstParticles(x, y, count, c) { for (let i = 0; i < count; i++) particles.push({ x, y, vx: random(-2.2, 2.2) * uiScale, vy: random(-2.4, 2.4) * uiScale, life: random(18, 34), size: random(3, 6) * uiScale, col: c || [52,152,219] }); }
+function updateParticles() { for (let i = particles.length - 1; i >= 0; i--) { particles[i].x += particles[i].vx; particles[i].y += particles[i].vy; particles[i].life -= 1; particles[i].vx *= 0.98; particles[i].vy *= 0.98; if (particles[i].life <= 0) particles.splice(i, 1); } }
+function drawParticles() { noStroke(); for (const p of particles) { fill(p.col[0], p.col[1], p.col[2], p.life * 6); ellipse(p.x, p.y, p.size, p.size); } }
+function updateFloatingTexts() { for (let i = floatingTexts.length - 1; i >= 0; i--) { floatingTexts[i].life--; floatingTexts[i].y -= 0.45 * uiScale; if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1); } if (settingsToastTimer > 0) settingsToastTimer--; }
+function drawFloatingTexts() { textAlign(CENTER, CENTER); for (const t of floatingTexts) { fill(t.col[0], t.col[1], t.col[2], min(255, t.life * 4)); textSize(14 * uiScale); text(t.text, t.x, t.y); } }
+
+function unlockAchievement(key) {
+  if (!achievements[key]) {
+    achievements[key] = true;
+    localStorage.setItem(STORE.achievements, JSON.stringify(achievements));
+    achievementToasts.push({ text: `${tr("unlocked")}: ${tr(key)}`, life: 180 });
+    soundAchievement(); vibrate(80);
+  }
+}
+function updateTimers() { noDamageTimer++; if (noDamageTimer > 60 * 30) unlockAchievement("survivor"); if (noDamageTimer > 60 * 15) unlockAchievement("flawless"); if (tutorialTimer > 0) tutorialTimer--; }
+function drawAchievementToasts() {
+  for (let i = achievementToasts.length - 1; i >= 0; i--) {
+    const t = achievementToasts[i]; t.life--; noStroke(); fill(46, 204, 113, min(220, t.life * 2)); rectMode(CENTER); rect(width / 2, 120 * uiScale + i * 34 * uiScale, 280 * uiScale, 28 * uiScale, 12); fill(255, 255, 255, min(255, t.life * 3)); textAlign(CENTER, CENTER); textSize(12 * uiScale); text(t.text, width / 2, 120 * uiScale + i * 34 * uiScale); if (t.life <= 0) achievementToasts.splice(i, 1);
+  }
+}
+function drawTutorialOverlay() {
+  if (!firstRunTutorial || tutorialTimer <= 0 || gameScreen !== 1) return;
+  noStroke();
+  fill(0,0,0,60);
+  rectMode(CENTER);
+  rect(width / 2, height * 0.24, 280 * uiScale, 100 * uiScale, 18);
+  fill(255);
+  textAlign(CENTER, CENTER);
+  textSize(14 * uiScale);
+  text(tr("tutorialMove"), width / 2, height * 0.20);
+  text(tr("tutorialWalls"), width / 2, height * 0.24);
+  text(tr("tutorialBoss"), width / 2, height * 0.28);
+}
+
+function mousePressed() { handlePress(mouseX, mouseY); }
+function touchStarted() { if (touches.length > 0) handlePress(touches[0].x, touches[0].y); return false; }
+function mouseMoved() { updatePointer(mouseX, mouseY); handlePreviewHover(mouseX, mouseY); }
+function mouseDragged() { updatePointer(mouseX, mouseY); }
+function touchMoved() { if (touches.length > 0) updatePointer(touches[0].x, touches[0].y); return false; }
+
+function handlePress(px, py) {
+  ensureAudio();
+  if (isInsideButton(px, py, langBtn)) { currentLang = currentLang === "ro" ? "en" : "ro"; saveLang(); return; }
+  if (isInsideButton(px, py, soundBtn)) { settings.soundEnabled = !settings.soundEnabled; saveSettings(); return; }
+  if (isInsideButton(px, py, darkBtn)) { settings.darkMode = !settings.darkMode; saveSettings(); return; }
+  if ((gameScreen === 1 || gameScreen === 3) && isInsideButton(px, py, pauseBtn)) { togglePause(); return; }
+
+  if (gameScreen === 0) {
+    if (isInsideButton(px, py, diffEasyBtn)) { difficulty = "easy"; applyDifficultySettings(); return; }
+    if (isInsideButton(px, py, diffMediumBtn)) { difficulty = "medium"; applyDifficultySettings(); return; }
+    if (isInsideButton(px, py, diffHardBtn)) { difficulty = "hard"; applyDifficultySettings(); return; }
+    if (isInsideButton(px, py, dailyBtn) && canClaimDailyReward()) { claimDailyReward(); return; }
+    if (isInsideButton(px, py, startBtn)) { startGame(); return; }
+    if (savedRunExists && isInsideButton(px, py, continueBtn)) { if (loadSavedRun()) return; }
+    if (isInsideButton(px, py, shopBtn)) { gameScreen = 4; return; }
+    if (isInsideButton(px, py, settingsBtn)) { gameScreen = 5; return; }
+    if (isInsideButton(px, py, missionsBtn)) { gameScreen = 6; return; }
+    for (const btn of upgradeButtons) if (isInsideButton(px, py, btn)) { buyUpgrade(btn.upgradeKey); return; }
+  }
+
+  if (gameScreen === 2) { if (isInsideButton(px, py, restartBtn)) { restartGame(); return; } if (isInsideButton(px, py, menuBtn)) { resetToMenu(); return; } }
+  if (gameScreen === 3) { if (isInsideButton(px, py, resumeBtn)) { togglePause(); return; } if (isInsideButton(px, py, saveRunBtn)) { saveCurrentRun(); return; } if (isInsideButton(px, py, restartBtn)) { restartGame(); return; } if (isInsideButton(px, py, menuBtn)) { resetToMenu(); return; } }
+  if (gameScreen === 4) {
+    if (isInsideButton(px, py, backBtn)) { previewSkin = null; previewTheme = null; resetToMenu(); return; }
+    if (isInsideButton(px, py, shopTabButtons.skins)) { shopTab = "skins"; return; }
+    if (isInsideButton(px, py, shopTabButtons.themes)) { shopTab = "themes"; return; }
+    if (isInsideButton(px, py, shopTabButtons.info)) { shopTab = "info"; return; }
+    handleShopPress(px, py); return;
+  }
+  if (gameScreen === 5) { if (isInsideButton(px, py, backBtn)) { resetToMenu(); return; } handleSettingsPress(px, py); return; }
+  if (gameScreen === 6) {
+    if (isInsideButton(px, py, backBtn)) { resetToMenu(); return; }
+    for (const btn of missionButtons) {
+      if (isInsideButton(px, py, btn)) { claimMission(btn.missionId); return; }
+    }
+    return;
+  }
+  updatePointer(px, py);
+}
+function claimMission(id) {
+  const m = missions.find(x => x.id === id);
+  if (!m || m.claimed) return;
+  if (getMissionProgressValue(m) < m.target) return;
+  m.claimed = true;
+  coinBank += m.reward;
+  localStorage.setItem(STORE.bank, String(coinBank));
+  saveMissions();
+  persistPlayerData();
+  soundAchievement();
+  addFloatingText(`+${m.reward} ${tr("coins")}`, width / 2, height * 0.18, [241,196,15]);
+}
+function handlePreviewHover(px, py) {
+  if (gameScreen !== 4) return;
+  let found = false;
+  for (const card of shopButtons) {
+    if (px >= card.x - card.w / 2 && px <= card.x + card.w / 2 && py >= card.y - card.h / 2 && py <= card.y + card.h / 2) {
+      if (card.category === "skin") previewSkin = card.item.id;
+      else if (card.category === "theme") previewTheme = card.item.id;
+      found = true;
+    }
+  }
+  if (!found) { previewSkin = null; previewTheme = null; }
+}
+function handleShopPress(px, py) {
+  for (const card of shopButtons) {
+    if (!card.actionBtn) continue;
+    if (isInsideButton(px, py, card.actionBtn)) {
+      const item = card.item;
+      if (card.category === "skin") {
+        previewSkin = item.id;
+        if (isOwnedSkin(item.id)) { selectedSkin = item.id; saveOwnership(); }
+        else if (coinBank >= item.price) { coinBank -= item.price; ownedSkins.push(item.id); selectedSkin = item.id; localStorage.setItem(STORE.bank, String(coinBank)); saveOwnership(); soundAchievement(); }
+        else { addFloatingText(tr("notEnoughCoins"), width / 2, height * 0.24, [231,76,60]); soundHit(); }
+      } else if (card.category === "theme") {
+        previewTheme = item.id;
+        if (isOwnedTheme(item.id)) { selectedTheme = item.id; saveOwnership(); }
+        else if (coinBank >= item.price) { coinBank -= item.price; ownedThemes.push(item.id); selectedTheme = item.id; localStorage.setItem(STORE.bank, String(coinBank)); saveOwnership(); soundAchievement(); }
+        else { addFloatingText(tr("notEnoughCoins"), width / 2, height * 0.24, [231,76,60]); soundHit(); }
+      }
+      return;
+    }
+  }
+}
+function handleSettingsPress(px, py) {
+  const mapButtons = [["sound", "soundEnabled"], ["music", "musicEnabled"], ["vibration", "vibrationEnabled"], ["trail", "trailEnabled"], ["dark", "darkMode"], ["contrast", "highContrast"]];
+  for (const [btnKey, settingKey] of mapButtons) { if (isInsideButton(px, py, settingsButtons[btnKey])) { settings[settingKey] = !settings[settingKey]; saveSettings(); settingsToastTimer = 50; return; } }
+  if (isInsideButton(px, py, settingsButtons.bossLow)) settings.bossRate = "low";
+  if (isInsideButton(px, py, settingsButtons.bossNormal)) settings.bossRate = "normal";
+  if (isInsideButton(px, py, settingsButtons.bossHigh)) settings.bossRate = "high";
+  saveSettings(); settingsToastTimer = 50;
+}
+function updatePointer(px, py) { racketTargetX = constrain(px, racketWidth / 2, width - racketWidth / 2); racketTargetY = constrain(py, ballSize * 3, height - ballSize * 2); }
+function isInsideButton(px, py, btn) { if (!btn) return false; return px >= btn.x - btn.w / 2 && px <= btn.x + btn.w / 2 && py >= btn.y - btn.h / 2 && py <= btn.y + btn.h / 2; }
+
+function startGame() {
+  score = 0; runCoins = 0; applyUpgradeStats(); health = maxHealth;
+  walls = []; coins = []; powerups = []; particles = []; trail = []; floatingTexts = [];
+  combo = 0; comboMultiplier = 1; comboTimer = 0; noDamageTimer = 0;
+  boss = null; nextBossScore = 7; warningTimer = 0; activePowerups = { shield: 0, slowmo: 0, magnetCoins: 0 };
+  tutorialTimer = firstRunTutorial ? 60 * 10 : 0;
+  applyDifficultySettings(); resetPositions(); lastAddTime = millis(); gameScreen = 1; clearSavedRun();
+}
+function restartGame() { startGame(); }
+function resetToMenu() {
+  score = 0; runCoins = 0; applyUpgradeStats(); health = maxHealth; walls = []; coins = []; powerups = []; particles = []; trail = []; floatingTexts = []; combo = 0; comboMultiplier = 1; comboTimer = 0; noDamageTimer = 0; boss = null; warningTimer = 0; previewSkin = null; previewTheme = null; activePowerups = { shield: 0, slowmo: 0, magnetCoins: 0 }; applyDifficultySettings(); resetPositions(); updateSavedRunFlag(); buildMissions(); generateLeaderboard(); gameScreen = 0;
+}
+function gameOver() {
+  soundGameOver(); vibrate(140);
+  if (score > bestScore) { bestScore = score; localStorage.setItem(STORE.best, String(bestScore)); generateLeaderboard(); }
+  coinBank += floor(runCoins); localStorage.setItem(STORE.bank, String(coinBank)); persistPlayerData(); clearSavedRun(); gameScreen = 2;
+}
+function togglePause() { if (gameScreen === 1) gameScreen = 3; else if (gameScreen === 3) gameScreen = 1; }
+function saveCurrentRun() {
+  if (gameScreen !== 1 && gameScreen !== 3) return;
+  const payload = { difficulty, score, runCoins, health, ballX, ballY, ballSpeedVert, ballSpeedHorizon, racketX, racketY, racketTargetX, racketTargetY, walls, coins, powerups, combo, comboTimer, comboMultiplier, noDamageTimer, nextBossScore, boss, activePowerups, lastAddTimeOffset: millis() - lastAddTime };
+  localStorage.setItem(STORE.savedRun, JSON.stringify(payload)); updateSavedRunFlag(); addFloatingText(tr("savedRun"), width / 2, height * 0.22, [46,204,113]);
+}
+function loadSavedRun() {
+  const raw = localStorage.getItem(STORE.savedRun); if (!raw) return false;
+  try {
+    const s = JSON.parse(raw); difficulty = s.difficulty || "medium"; applyUpgradeStats(); applyDifficultySettings(); score = s.score || 0; runCoins = s.runCoins || 0; health = s.health || maxHealth; ballX = s.ballX; ballY = s.ballY; ballSpeedVert = s.ballSpeedVert || 0; ballSpeedHorizon = s.ballSpeedHorizon || 0; racketX = s.racketX; racketY = s.racketY; racketTargetX = s.racketTargetX; racketTargetY = s.racketTargetY; walls = s.walls || []; coins = s.coins || []; powerups = s.powerups || []; combo = s.combo || 0; comboTimer = s.comboTimer || 0; comboMultiplier = s.comboMultiplier || 1; noDamageTimer = s.noDamageTimer || 0; nextBossScore = s.nextBossScore || 7; boss = s.boss || null; activePowerups = s.activePowerups || { shield: 0, slowmo: 0, magnetCoins: 0 }; lastAddTime = millis() - (s.lastAddTimeOffset || 0); trail = []; particles = []; floatingTexts = []; gameScreen = 1; addFloatingText(tr("resumeSaved"), width / 2, height * 0.24, [52,152,219]); return true;
+  } catch (e) { return false; }
+}
+function clearSavedRun() { localStorage.removeItem(STORE.savedRun); updateSavedRunFlag(); }
+
+function increaseCombo() {
+  combo++;
+  comboTimer = 240;
+  if (combo >= 3) { comboMultiplier = 2; unlockAchievement("combo3"); }
+  if (combo >= 6) comboMultiplier = 3;
+  if (combo >= 8) comboMultiplier = 4;
+  if (combo >= 10) comboMultiplier = 5;
+}
+function resetCombo() { combo = 0; comboTimer = 0; comboMultiplier = 1; }
+function updateCombo() { if (comboTimer > 0) comboTimer--; else comboMultiplier = 1; }
+
+function drawBall() {
+  drawBallSkin(ballX, ballY, ballSize, selectedSkin);
+  if (activePowerups.shield > 0) { noFill(); stroke(52,152,219,170); strokeWeight(3); ellipse(ballX, ballY, ballSize * 1.7, ballSize * 1.7); noStroke(); }
+}
+function drawBallSkin(x, y, size, skinId) {
+  const kind = (SKINS.find(s => s.id === skinId) || SKINS[0]).kind;
+  noStroke();
+  if (kind === "solid") { fill(settings.darkMode ? 245 : 24, settings.darkMode ? 247 : 28, settings.darkMode ? 250 : 34); ellipse(x, y, size, size); fill(255, 255, 255, settings.darkMode ? 45 : 95); ellipse(x - size * 0.18, y - size * 0.18, size * 0.28, size * 0.28); }
+  else if (kind === "neon") { fill(80, 230, 255, 60); ellipse(x, y, size * 1.35, size * 1.35); fill(30, 210, 255); ellipse(x, y, size, size); fill(255); ellipse(x - size * 0.16, y - size * 0.16, size * 0.22, size * 0.22); }
+  else if (kind === "lava") { fill(255, 120, 50); ellipse(x, y, size, size); fill(255, 70, 20, 180); arc(x, y, size * 0.9, size * 0.9, 0.3, 2.8, PIE); fill(255, 220, 90, 180); ellipse(x - size * 0.12, y - size * 0.04, size * 0.18, size * 0.18); }
+  else if (kind === "ice") { fill(190, 235, 255); ellipse(x, y, size, size); fill(255,255,255,120); ellipse(x - size * 0.12, y - size * 0.12, size * 0.55, size * 0.55); fill(120, 180, 255, 80); ellipse(x + size * 0.10, y + size * 0.10, size * 0.45, size * 0.45); }
+  else if (kind === "galaxy") { fill(55, 42, 110); ellipse(x, y, size, size); fill(255, 90, 180, 140); ellipse(x - size * 0.10, y + size * 0.04, size * 0.42, size * 0.42); fill(80, 220, 255, 120); ellipse(x + size * 0.12, y - size * 0.08, size * 0.34, size * 0.34); fill(255); ellipse(x - size * 0.20, y - size * 0.18, size * 0.08, size * 0.08); ellipse(x + size * 0.18, y + size * 0.06, size * 0.06, size * 0.06); }
+  else if (kind === "gold") { fill(241, 196, 15); ellipse(x, y, size, size); fill(255, 230, 120, 120); ellipse(x - size * 0.1, y - size * 0.12, size * 0.55, size * 0.55); fill(200, 140, 10, 100); arc(x + size * 0.04, y + size * 0.04, size * 0.8, size * 0.8, 0.2, 3.0, PIE); }
+}
+function drawRacket() { rectMode(CENTER); noStroke(); fill(getRacketColor()); rect(racketX, racketY, racketWidth, racketHeight, 12); fill(255,255,255, settings.darkMode ? 25 : 70); rect(racketX, racketY - 1 * uiScale, racketWidth * 0.65, racketHeight * 0.35, 10); }
+function updateRacketPosition() { racketX = lerp(racketX, racketTargetX, 0.24); racketY = lerp(racketY, racketTargetY, 0.24); }
+function watchRacketBounce() {
+  const overhead = racketY - (pmouseY || racketY);
+  if (ballX + ballSize / 2 > racketX - racketWidth / 2 && ballX - ballSize / 2 < racketX + racketWidth / 2) {
+    if (abs(ballY - racketY) <= (ballSize / 2 + racketHeight / 2 + 6 * uiScale) && ballSpeedVert >= 0) {
+      makeBounceBottom(racketY - racketHeight / 2);
+      ballSpeedHorizon = (ballX - racketX) / 14;
+      if (overhead < 0) { ballY += overhead / 5; ballSpeedVert += overhead / 6; }
+      ballSpeedVert = max(ballSpeedVert, -6.1 * uiScale);
+      burstParticles(ballX, ballY + ballSize * 0.35, 8, [52,152,219]); soundBounce(); vibrate(18);
+    }
+  }
+}
+
+function getSpeedFactor() { return activePowerups.slowmo > 0 ? 0.62 : 1; }
+function wallAdder() {
+  const dynamicInterval = max(740, wallInterval - score * 12);
+  if (millis() - lastAddTime > dynamicInterval) {
+    const gap = round(random(minGapHeight, maxGapHeight));
+    const y = round(random(70 * uiScale, height - gap - 70 * uiScale));
+    walls.push({ x: width, y, width: wallWidth, gap, scored: false });
+    const coinCount = random() < 0.33 ? 2 : 1;
+    for (let i = 0; i < coinCount; i++) {
+      if (random() < 0.72) coins.push({ x: width + wallWidth * (0.7 + i * 0.35), y: y + gap * random(0.22, 0.78), r: 10 * uiScale, taken: false, value: comboMultiplier >= 3 ? 2 : 1 });
+    }
+    lastAddTime = millis();
+  }
+}
+function wallHandler() { for (let i = walls.length - 1; i >= 0; i--) { wallMover(walls[i]); checkWallCollision(walls[i]); if (walls[i].x + walls[i].width <= 0) walls.splice(i, 1); } }
+function drawWalls() { for (const wall of walls) drawWall(wall); }
+function drawWall(wall) {
+  rectMode(CORNER); noStroke(); fill(getWallColor()); rect(wall.x, 0, wall.width, wall.y, 0, 0, 18, 18); rect(wall.x, wall.y + wall.gap, wall.width, height - (wall.y + wall.gap), 18, 18, 0, 0); fill(255,255,255, settings.darkMode ? 12 : 30); rect(wall.x + wall.width * 0.14, 0, wall.width * 0.18, wall.y, 10); rect(wall.x + wall.width * 0.14, wall.y + wall.gap, wall.width * 0.18, height - (wall.y + wall.gap), 10);
+}
+function wallMover(wall) { wallSpeed = (wallBaseSpeed + min(score * 0.045, 1.8 * uiScale)) * getSpeedFactor(); wall.x -= wallSpeed; }
+function checkWallCollision(wall) {
+  const left = ballX - ballSize / 2, right = ballX + ballSize / 2, top = ballY - ballSize / 2, bottom = ballY + ballSize / 2;
+  const hitTop = right > wall.x && left < wall.x + wall.width && top < wall.y;
+  const hitBottom = right > wall.x && left < wall.x + wall.width && bottom > wall.y + wall.gap;
+  if (hitTop || hitBottom) {
+    if (consumeShield()) return;
+    decreaseHealth(); soundHit(); vibrate(80); triggerJuice(10);
+    if (ballX < wall.x + wall.width / 2) makeBounceRight(wall.x); else makeBounceLeft(wall.x + wall.width);
+    burstParticles(ballX, ballY, 12, [231,76,60]); resetCombo();
+  }
+  if (!wall.scored && ballX > wall.x + wall.width / 2) {
+    wall.scored = true; increaseCombo(); addScore(comboMultiplier);
+    const reward = 1 * getCoinMultiplier() + (comboMultiplier >= 4 ? 0.5 : 0);
+    runCoins += reward;
+    addFloatingText(`+${reward.toFixed(reward % 1 ? 1 : 0)} ${tr("coins")}`, ballX, ballY - 22 * uiScale, [241,196,15]);
+    burstParticles(ballX, ballY, 10, [46,204,113]); soundScore();
+    if (score >= 1) unlockAchievement("firstScore"); if (score >= 10) unlockAchievement("score10"); maybeTriggerBoss();
+  }
+}
+function coinHandler() {
+  for (let i = coins.length - 1; i >= 0; i--) {
+    const c = coins[i]; c.x -= wallSpeed;
+    if (activePowerups.magnetCoins > 0) { const d = dist(ballX, ballY, c.x, c.y); if (d < 140 * uiScale) { c.x += (ballX - c.x) * 0.08; c.y += (ballY - c.y) * 0.08; } }
+    if (dist(ballX, ballY, c.x, c.y) < ballSize * 0.5 + c.r) {
+      c.taken = true; runCoins += c.value * getCoinMultiplier(); soundCoin(); burstParticles(c.x, c.y, 8, [241,196,15]); addFloatingText(`+${(c.value * getCoinMultiplier()).toFixed((c.value * getCoinMultiplier()) % 1 ? 1 : 0)}`, c.x, c.y, [241,196,15]);
+    }
+    if (c.taken || c.x < -20) coins.splice(i, 1);
+  }
+}
+function drawCoins() {
+  noStroke();
+  for (const c of coins) { fill(241, 196, 15); ellipse(c.x, c.y, c.r * 2, c.r * 2); fill(255, 235, 120, 180); ellipse(c.x - 2 * uiScale, c.y - 2 * uiScale, c.r * 0.9, c.r * 0.9); fill(180, 120, 20); textAlign(CENTER, CENTER); textSize(10 * uiScale); text(c.value === 2 ? "2" : "C", c.x, c.y + 0.5 * uiScale); }
+}
+function powerupAdder() { if (random() < 0.0022 && powerups.length < 2 && score > 2) powerups.push({ x: width + 40 * uiScale, y: random(120 * uiScale, height - 120 * uiScale), r: 12 * uiScale, type: random(POWERUP_TYPES) }); }
+function powerupHandler() {
+  for (let i = powerups.length - 1; i >= 0; i--) {
+    const p = powerups[i]; p.x -= wallSpeed * 0.95;
+    if (dist(ballX, ballY, p.x, p.y) < ballSize * 0.5 + p.r) { activatePowerup(p.type); burstParticles(p.x, p.y, 12, getPowerupColor(p.type)); powerups.splice(i, 1); continue; }
+    if (p.x < -20) powerups.splice(i, 1);
+  }
+}
+function drawPowerups() {
+  for (const p of powerups) { const col = getPowerupColor(p.type); noStroke(); fill(col[0], col[1], col[2]); ellipse(p.x, p.y, p.r * 2.1, p.r * 2.1); fill(255, 255, 255, 110); ellipse(p.x - 2 * uiScale, p.y - 2 * uiScale, p.r * 0.8, p.r * 0.8); fill(255); textAlign(CENTER, CENTER); textSize(10 * uiScale); text(p.type === "shield" ? "S" : p.type === "slowmo" ? "M" : "C", p.x, p.y + 0.5 * uiScale); }
+}
+function getPowerupColor(type) { if (type === "shield") return [52,152,219]; if (type === "slowmo") return [155,89,182]; return [241,196,15]; }
+function activatePowerup(type) {
+  if (type === "shield") { activePowerups.shield = getShieldDuration(); addFloatingText(tr("shieldUsed"), ballX, ballY - 28 * uiScale, [52,152,219]); }
+  else if (type === "slowmo") { activePowerups.slowmo = getSlowmoDuration(); addFloatingText(tr("slowmo"), ballX, ballY - 28 * uiScale, [155,89,182]); }
+  else if (type === "magnetCoins") { activePowerups.magnetCoins = 60 * 10; addFloatingText(tr("magnetCoins"), ballX, ballY - 28 * uiScale, [241,196,15]); }
+  soundAchievement();
+}
+function updatePowerups() { for (const key of Object.keys(activePowerups)) if (activePowerups[key] > 0) activePowerups[key]--; }
+function consumeShield() {
+  if (activePowerups.shield > 0) { activePowerups.shield = 0; burstParticles(ballX, ballY, 18, [52,152,219]); addFloatingText(tr("shield"), ballX, ballY - 25 * uiScale, [52,152,219]); soundBounce(); triggerJuice(6); return true; }
+  return false;
+}
+
+function getBossStep() { if (settings.bossRate === "low") return 11; if (settings.bossRate === "high") return 5; return 7; }
+function maybeTriggerBoss() { if (!boss && score >= nextBossScore) { spawnBoss(); nextBossScore += getBossStep(); } }
+function spawnBoss() {
+  const type = random(BOSS_TYPES);
+  boss = { type, x: width + 80 * uiScale, y: height * random(0.28, 0.72), r: 24 * uiScale, baseVx: -(wallBaseSpeed + 1.4 * uiScale), vx: -(wallBaseSpeed + 1.4 * uiScale), angle: 0, timer: 0, beamActive: false, hp: 24, maxHp: 24, phase: 1, armCount: 4, beamMode: 1, survivedAwarded: false };
+  warningTimer = 120; soundBoss(); vibrate(90); bossZoom = 1.8;
+}
+function updateBossPhase() {
+  if (!boss) return;
+  const hpRatio = boss.hp / boss.maxHp;
+  if (hpRatio > 0.7) boss.phase = 1;
+  else if (hpRatio > 0.4) boss.phase = 2;
+  else boss.phase = 3;
+  if (boss.type === "spinner") boss.armCount = boss.phase >= 2 ? 6 : 4;
+  if (boss.type === "beam") boss.beamMode = boss.phase === 3 ? 2 : 1;
+}
+function damageBoss(amount) {
+  if (!boss) return;
+  boss.hp -= amount;
+  burstParticles(boss.x, boss.y, 10, [255,150,150]);
+  addFloatingText(`-${amount}`, boss.x, boss.y - 24 * uiScale, [255,120,120]);
+  if (boss.hp <= 0) {
+    runCoins += 8 * getCoinMultiplier();
+    addFloatingText(`+${(8 * getCoinMultiplier()).toFixed((8 * getCoinMultiplier()) % 1 ? 1 : 0)} ${tr("coins")}`, boss.x, boss.y - 32 * uiScale, [241,196,15]);
+    const missionBoss = missions.find(m => m.type === "boss");
+    if (missionBoss) missionBoss.localBossDone = min((missionBoss.localBossDone || 0) + 1, missionBoss.target);
+    saveMissions();
+    triggerJuice(12);
+    boss = null;
+    return;
+  }
+  updateBossPhase();
+}
+function bossHandler() {
+  if (!boss) return;
+  boss.timer++;
+  updateBossPhase();
+  boss.angle += 0.12 * (boss.phase === 3 ? 1.8 : boss.phase === 2 ? 1.3 : 1);
+  boss.vx = boss.baseVx * (boss.phase === 3 ? 1.5 : boss.phase === 2 ? 1.2 : 1);
+  boss.x += boss.vx * getSpeedFactor();
+
+  if (boss.type === "spinner") boss.y += sin(frameCount * 0.08) * (boss.phase === 3 ? 2.8 : 1.7) * uiScale;
+  else if (boss.type === "crusher") boss.y += sin(frameCount * 0.05) * (boss.phase === 3 ? 4.0 : 2.6) * uiScale;
+  else if (boss.type === "beam") boss.y += sin(frameCount * 0.04) * 1.8 * uiScale;
+  else if (boss.type === "magnet") {
+    boss.y += sin(frameCount * 0.06) * 1.2 * uiScale;
+    const d = dist(ballX, ballY, boss.x, boss.y);
+    const radius = boss.phase === 3 ? 220 * uiScale : 160 * uiScale;
+    if (d < radius) {
+      const pull = map(d, 0, radius, boss.phase === 3 ? 0.16 : 0.08, 0.01);
+      ballSpeedHorizon += (boss.x - ballX) * 0.0009 * pull * 100;
+      ballSpeedVert += (boss.y - ballY) * 0.0004 * pull * 100;
+    }
+  }
+
+  if (boss.type === "beam") boss.beamActive = boss.timer % (boss.phase === 3 ? 80 : boss.phase === 2 ? 100 : 120) > 54;
+
+  if (ballSpeedHorizon > 2.6 * uiScale && dist(ballX, ballY, boss.x, boss.y) < boss.r + ballSize * 0.55) {
+    damageBoss(2);
+    ballSpeedHorizon *= -0.9;
+    ballSpeedVert *= 0.9;
+    soundScore();
+  }
+
+  if (checkBossCollision()) {
+    if (consumeShield()) return;
+    decreaseHealth(); soundHit(); vibrate(70); triggerJuice(10); burstParticles(ballX, ballY, 14, [231,76,60]); resetCombo(); if (ballX < boss.x) makeBounceRight(boss.x - boss.r); else makeBounceLeft(boss.x + boss.r);
+  }
+  if (boss.x < -140 * uiScale) {
+    if (!boss.survivedAwarded) {
+      const missionBoss = missions.find(m => m.type === "boss");
+      if (missionBoss) missionBoss.localBossDone = min((missionBoss.localBossDone || 0) + 1, missionBoss.target);
+      saveMissions();
+    }
+    boss = null;
+  }
+}
+function checkBossCollision() {
+  if (!boss) return false;
+  if (boss.type === "spinner") return dist(ballX, ballY, boss.x, boss.y) < boss.r + ballSize * 0.46 || checkSpinnerArmsHit();
+  if (boss.type === "crusher") {
+    const bw = boss.r * 2.8, bh = boss.r * (boss.phase === 3 ? 2.0 : 1.5);
+    return ballX + ballSize / 2 > boss.x - bw / 2 && ballX - ballSize / 2 < boss.x + bw / 2 && ballY + ballSize / 2 > boss.y - bh / 2 && ballY - ballSize / 2 < boss.y + bh / 2;
+  }
+  if (boss.type === "beam") {
+    const orbHit = dist(ballX, ballY, boss.x, boss.y) < boss.r + ballSize * 0.42;
+    const beamLen = boss.phase >= 2 ? boss.x + 30 * uiScale : boss.x;
+    const beamHit1 = boss.beamActive && abs(ballY - boss.y) < 7 * uiScale && ballX < beamLen;
+    const beamHit2 = boss.phase === 3 && boss.beamActive && abs(ballY - (boss.y - 36 * uiScale)) < 7 * uiScale && ballX < beamLen;
+    return orbHit || beamHit1 || beamHit2;
+  }
+  if (boss.type === "magnet") return dist(ballX, ballY, boss.x, boss.y) < boss.r + ballSize * 0.42;
+  return false;
+}
+function checkSpinnerArmsHit() {
+  if (!boss || boss.type !== "spinner") return false;
+  for (let i = 0; i < boss.armCount; i++) {
+    const a = boss.angle + i * (TWO_PI / boss.armCount);
+    const ax = boss.x + cos(a) * boss.r * 1.05;
+    const ay = boss.y + sin(a) * boss.r * 1.05;
+    if (dist(ballX, ballY, ax, ay) < boss.r * 0.45 + ballSize * 0.36) return true;
+  }
+  return false;
+}
+function drawBoss() {
+  if (!boss) return;
+  push(); translate(boss.x, boss.y); drawBossIcon(0, 0, boss.type, boss.r, boss); pop();
+  if (boss.type === "beam" && boss.beamActive) {
+    noStroke(); fill(231, 76, 60, 90); rectMode(CORNER); rect(0, boss.y - 5 * uiScale, boss.phase >= 2 ? boss.x + 30 * uiScale : boss.x, 10 * uiScale, 8);
+    if (boss.phase === 3) rect(0, boss.y - 41 * uiScale, boss.x + 30 * uiScale, 10 * uiScale, 8);
+  }
+  if (boss.type === "magnet") { noFill(); stroke(52, 152, 219, boss.phase === 3 ? 130 : 80); strokeWeight(2); ellipse(boss.x, boss.y, boss.phase === 3 ? 180 * uiScale : 120 * uiScale, boss.phase === 3 ? 180 * uiScale : 120 * uiScale); noStroke(); }
+}
+function drawBossIcon(x, y, type, r, bossRef) {
+  push(); translate(x, y); noStroke();
+  if (type === "spinner") {
+    fill(192, 57, 43); ellipse(0, 0, r * 2, r * 2);
+    const armCount = bossRef ? bossRef.armCount : 4;
+    for (let i = 0; i < armCount; i++) { push(); rotate((bossRef ? bossRef.angle : frameCount * 0.06) + i * (TWO_PI / armCount)); rectMode(CENTER); fill(231, 76, 60); rect(r * 0.9, 0, r * 1.3, r * 0.28, 8); pop(); }
+    fill(255,230,230); ellipse(0, 0, r * 0.55, r * 0.55);
+  } else if (type === "crusher") {
+    rectMode(CENTER); fill(142, 68, 173); rect(0, 0, r * 2.8, r * (bossRef && bossRef.phase === 3 ? 2.0 : 1.5), 12); fill(255,255,255,70); rect(0, -r * 0.22, r * 1.8, r * 0.22, 8); fill(241, 196, 15); triangle(-r * 1.3, 0, -r * 1.8, -r * 0.5, -r * 1.8, r * 0.5); triangle(r * 1.3, 0, r * 1.8, -r * 0.5, r * 1.8, r * 0.5);
+  } else if (type === "beam") {
+    fill(231, 76, 60); ellipse(0, 0, r * 2, r * 2); fill(255); rectMode(CENTER); rect(-r * 1.8, 0, r * 2.4, r * 0.25, 6); if (bossRef && bossRef.phase === 3) rect(-r * 1.5, -r * 0.9, r * 2.0, r * 0.18, 6); fill(255, 210, 210); ellipse(0, 0, r * 0.5, r * 0.5);
+  } else if (type === "magnet") {
+    fill(52, 152, 219); arc(0, 0, r * 2, r * 2, PI * 0.1, PI * 0.9, PIE); fill(231, 76, 60); arc(0, 0, r * 2, r * 2, PI * 1.1, PI * 1.9, PIE); fill(245); rectMode(CENTER); rect(-r * 0.36, -r * 0.6, r * 0.24, r * 0.3, 4); rect(r * 0.36, -r * 0.6, r * 0.24, r * 0.3, 4);
+  }
+  pop();
+}
+function updateBossWarning() { if (warningTimer > 0) warningTimer--; }
+function drawBossWarning() { if (warningTimer <= 0) return; fill(231, 76, 60, min(255, warningTimer * 3)); rectMode(CENTER); rect(width / 2, height * 0.20, 210 * uiScale, 34 * uiScale, 10); fill(255); textAlign(CENTER, CENTER); textSize(14 * uiScale); text(tr("bossWarning"), width / 2, height * 0.20); }
+
+function addScore(amount) { score += amount || 1; }
+function decreaseHealth() { health -= healthDecrease; noDamageTimer = 0; if (health <= 0) { health = 0; gameOver(); } }
+
+function applyGravity() { ballSpeedVert += gravity * (activePowerups.slowmo > 0 ? 0.82 : 1); ballSpeedVert = constrain(ballSpeedVert, -6.1 * uiScale, 7.3 * uiScale); ballY += ballSpeedVert; ballSpeedVert -= ballSpeedVert * airfriction; }
+function applyHorizontalSpeed() { ballX += ballSpeedHorizon; ballSpeedHorizon = constrain(ballSpeedHorizon, -5.2 * uiScale, 5.2 * uiScale); ballSpeedHorizon -= ballSpeedHorizon * airfriction; }
+function makeBounceBottom(surface) { ballY = surface - ballSize / 2; ballSpeedVert *= -1; ballSpeedVert -= ballSpeedVert * friction; }
+function makeBounceTop(surface) { ballY = surface + ballSize / 2; ballSpeedVert *= -1; ballSpeedVert -= ballSpeedVert * friction; }
+function makeBounceLeft(surface) { ballX = surface + ballSize / 2; ballSpeedHorizon *= -1; ballSpeedHorizon -= ballSpeedHorizon * friction; }
+function makeBounceRight(surface) { ballX = surface - ballSize / 2; ballSpeedHorizon *= -1; ballSpeedHorizon -= ballSpeedHorizon * friction; }
+function keepInScreen() { if (ballY + ballSize / 2 > height) { makeBounceBottom(height); soundBounce(); } if (ballY - ballSize / 2 < 0) { makeBounceTop(0); soundBounce(); } if (ballX - ballSize / 2 < 0) { makeBounceLeft(0); soundBounce(); } if (ballX + ballSize / 2 > width) { makeBounceRight(width); soundBounce(); } }
+</script>
+</body>
+</html>
